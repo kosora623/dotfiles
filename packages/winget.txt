@@ -48,7 +48,6 @@ Docker.DockerDesktop
 Oracle.VirtualBox
 Tailscale.Tailscale
 WiresharkFoundation.Wireshark
-Ollama.Ollama
 
 # --- DB
 Oracle.MySQL

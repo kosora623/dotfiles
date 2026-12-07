@@ -111,12 +111,6 @@
                 "hidden": true,
                 "name": "PowerShell 7",
                 "source": "Windows.Terminal.PowershellCore"
-            },
-            {
-                "guid": "{8474680f-51d0-530c-9da6-0d955563866f}",
-                "hidden": false,
-                "name": "Debian",
-                "source": "Microsoft.WSL"
             }
         ]
     },
