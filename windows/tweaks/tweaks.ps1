@@ -69,6 +69,8 @@ function Get-TweakItem {
       # 高速スタートアップをオフ。将来 Linux とデュアルブートするため
       # （オンだと Windows がディスクを休止状態のままにし、Linux から NTFS を安全に書き込めない）
       Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled DWord 0 1
+      # 休止状態をオフ（powercfg /h off と同じ）。hiberfil.sys（メモリと同じくらいの大きさ）が再起動後に消える
+      Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' HibernateEnabled DWord 0 1
       Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' AllowTelemetry      DWord 1 $null   # 必須の診断データだけ
       Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' MaxTelemetryAllowed DWord 1 3
       Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' AllowNewsAndInterests DWord 0 $null   # ウィジェット
@@ -122,7 +124,6 @@ function Get-TweakItem {
       Reg "$sa\Run" electron.app.Notion          Binary $off $null
       Reg "$sa\Run" 'Figma Agent'                Binary $off $null
       Reg "$sa\Run" PopyachsaAirPlay             Binary $off $null
-      Reg "$sa\StartupFolder" Ollama.lnk         Binary $off $null
       Reg "$saLM\Run"   GlobalProtect            Binary $off $null   # PanGPA はサービス（PanGPS）からも起動する
       Reg "$saLM\Run"   MuseHub                  Binary $off $null
       Reg "$saLM\Run32" 'Adobe CCXProcess'       Binary $off $null
