@@ -87,8 +87,26 @@ if (Test-Path $DevRoot) {
   }
 }
 
+# Some Wi-Fi profile names are stored garbled: the SSID was UTF-8 (e.g. an iPhone's hotspot name)
+# but Windows read its bytes as cp932 when it made the profile ("の" -> "縺ｮ").
+# Undo that for display only; netsh still needs the stored name, so it stays as the arg.
+$cp932 = [Text.Encoding]::GetEncoding(932)
+$utf8Strict = [Text.UTF8Encoding]::new($false, $true)
+function ConvertFrom-Mojibake([string]$s) {
+  if ($s -notmatch '[^\x00-\x7F]') { return $s }
+  try {
+    $bytes = $cp932.GetBytes($s)
+    if ($cp932.GetString($bytes) -ne $s) { return $s }   # not representable in cp932 -> not this kind of garbling
+    $fixed = $utf8Strict.GetString($bytes)                # throws if the bytes are not valid UTF-8
+    if ($fixed -ne $s -and $fixed -match '[\u3040-\u30FF\u3400-\u9FFF]') { return $fixed }
+  } catch {
+    # leave it as it is (some bytes were already lost when the profile was made)
+  }
+  return $s
+}
+
 foreach ($ssid in [IO.File]::ReadAllLines($wifiTsv)) {
-  if ($ssid) { $items.Add((Line 'wifi' $ssid $ssid)) }
+  if ($ssid) { $items.Add((Line 'wifi' (ConvertFrom-Mojibake $ssid) $ssid)) }
 }
 
 $items.Add((Line 'pwr' 'ロック (lock)'              'lock'))
