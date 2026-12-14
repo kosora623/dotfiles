@@ -100,7 +100,7 @@ function ConvertFrom-Mojibake([string]$s) {
     $fixed = $utf8Strict.GetString($bytes)                # throws if the bytes are not valid UTF-8
     if ($fixed -ne $s -and $fixed -match '[\u3040-\u30FF\u3400-\u9FFF]') { return $fixed }
   } catch {
-    # leave it as it is (some bytes were already lost when the profile was made)
+    return $s   # not valid UTF-8: some bytes were already lost when the profile was made
   }
   return $s
 }
