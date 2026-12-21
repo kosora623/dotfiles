@@ -15,7 +15,7 @@ kosora の Windows 開発環境。PowerShell 7 + Windows Terminal + Neovim + Gla
 | `windows-terminal/` | Windows Terminal（コピーで配置） | `LocalState\settings.json` |
 | `vscode/` | VS Code 設定 | `%APPDATA%\Code\User\` |
 | `launcher/` | ランチャー（Alt+Space → fzf。アプリ・`C:\DEV` のプロジェクト・Wi-Fi・電源操作。GlazeWM から呼ぶ） | （リポジトリから直接実行） |
-| `autohotkey/` | 無変換 + HJKL で矢印キー | スタートアップ |
+| `autohotkey/` | 無変換 + HJKL で矢印キー、Ctrl+Alt+R で再読み込み（UI Access 版で起動して管理者のアプリでも効く） | スタートアップ（ショートカット） |
 | `corvusskk/` | SKK 日本語入力（コピーで配置） | `%APPDATA%\CorvusSKK\` |
 | `home/` | .gitconfig / .latexmkrc / .bashrc など | `~\` |
 | `packages/` | winget / scoop / VS Code 拡張の一覧 | — |

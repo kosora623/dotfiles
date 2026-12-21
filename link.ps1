@@ -27,7 +27,10 @@ function SameText([string]$a, [string]$b) {
   ((Get-Content -Raw -LiteralPath $a) -replace "`r`n", "`n") -ceq ((Get-Content -Raw -LiteralPath $b) -replace "`r`n", "`n")
 }
 
-# mode: link = symbolic link, copy = plain copy (apps that replace the file when they save)
+# mode: link = symbolic link, copy = plain copy (apps that replace the file when they save),
+#       ahk = Startup shortcut that runs the script with AutoHotkey v2's UI Access build
+#             (so the hotkeys also work in windows running as administrator)
+$startup = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup"
 $map = @(
   @{ src = 'powershell\Microsoft.PowerShell_profile.ps1'; dst = "$docs\PowerShell\Microsoft.PowerShell_profile.ps1"; mode = 'link' }
   @{ src = 'config\starship.toml';       dst = "$HOME\.config\starship.toml";            mode = 'link' }
@@ -43,7 +46,7 @@ $map = @(
   @{ src = 'home\.bashrc';               dst = "$HOME\.bashrc";                          mode = 'link' }
   @{ src = 'home\.bash_profile';         dst = "$HOME\.bash_profile";                    mode = 'link' }
   @{ src = 'home\.minttyrc';             dst = "$HOME\.minttyrc";                        mode = 'link' }
-  @{ src = 'autohotkey\vim-move.ahk';    dst = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\vim-move.ahk"; mode = 'link' }
+  @{ src = 'autohotkey\vim-move.ahk';    dst = "$startup\vim-move.lnk";                 mode = 'ahk' }
   @{ src = 'windows-terminal\settings.json'; dst = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"; mode = 'copy' }
   @{ src = 'corvusskk\config.xml';       dst = "$env:APPDATA\CorvusSKK\config.xml";      mode = 'copy' }
 )
@@ -101,11 +104,38 @@ if (-not (Test-Path $gitLocal) -and (Get-Command git -ErrorAction SilentlyContin
   if ($n -or $e) { "[user]`n`tname = $n`n`temail = $e" | Out-File -Encoding utf8NoBOM $gitLocal; Write-Host "created $gitLocal" }
 }
 
+# the AutoHotkey script used to be linked into Startup directly; it is a shortcut now
+$oldAhk = Get-Item "$startup\vim-move.ahk" -Force -ErrorAction SilentlyContinue
+if ($oldAhk -and $oldAhk.LinkType) { Remove-Item $oldAhk.FullName -Force; Write-Host "removed old link $($oldAhk.FullName)" }
+
+$ahkDir = Join-Path $env:ProgramFiles 'AutoHotkey\v2'
+$ahkExe = @('AutoHotkey64_UIA.exe', 'AutoHotkey64.exe') | ForEach-Object { Join-Path $ahkDir $_ } |
+  Where-Object { Test-Path $_ } | Select-Object -First 1
+
 foreach ($m in $map) {
   $src = Join-Path $repo $m.src
   $dst = $m.dst
   if (-not (Test-Path $src)) { Write-Host "skip (missing in repo): $($m.src)" -ForegroundColor DarkGray; continue }
   New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
+
+  if ($m.mode -eq 'ahk') {
+    if (-not $ahkExe) { Write-Host "skip (AutoHotkey v2 not found in $ahkDir): $dst" -ForegroundColor Yellow; continue }
+    $shell = New-Object -ComObject WScript.Shell
+    if (Test-Path $dst) {
+      $cur = $shell.CreateShortcut($dst)
+      if ($cur.TargetPath -eq $ahkExe -and $cur.Arguments -eq "`"$src`"") { Write-Host "ok    $dst"; continue }
+    }
+    $lnk = $shell.CreateShortcut($dst)
+    $lnk.TargetPath = $ahkExe
+    $lnk.Arguments = "`"$src`""
+    $lnk.WorkingDirectory = Split-Path $src
+    $lnk.Save()
+    Write-Host "lnk   $dst -> $(Split-Path $ahkExe -Leaf)"
+    if ($ahkExe -notmatch '_UIA') {
+      Write-Host "  UI Access build not found: hotkeys won't reach admin windows. Re-run the AutoHotkey installer with UI Access on." -ForegroundColor Yellow
+    }
+    continue
+  }
 
   $item = Get-Item $dst -Force -ErrorAction SilentlyContinue
   if ($item) {
