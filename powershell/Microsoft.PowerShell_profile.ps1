@@ -168,3 +168,44 @@ Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView -Ad
     if ([regex]::IsMatch($line, $sensitive)) { return [Microsoft.PowerShell.AddToHistoryOption]::MemoryOnly }
     [Microsoft.PowerShell.PSConsoleReadLine]::GetDefaultAddToHistoryOption($line)
 }
+
+# Tab: 補完候補を一覧から選ぶ / Ctrl+F・Alt+F: 予測候補を全部・1 単語だけ受け入れる
+# （Ctrl+F・Alt+F はインライン表示のとき。F2 でリスト表示とインライン表示を切り替え）
+Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+Set-PSReadLineKeyHandler -Chord Ctrl+f -Function AcceptSuggestion
+Set-PSReadLineKeyHandler -Chord Alt+f -Function AcceptNextSuggestionWord
+
+# Ctrl+R: 履歴を fzf で検索（新しい順、重複なし）。今打っている文字が最初の検索語になる
+Set-PSReadLineKeyHandler -Chord Ctrl+r -BriefDescription FzfHistory -Description '履歴を fzf で検索' -ScriptBlock {
+    $line = $null; $cursor = $null
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+    $path = (Get-PSReadLineOption).HistorySavePath
+    if (-not (Test-Path $path)) { return }
+    $lines = [IO.File]::ReadAllLines($path)
+    $seen = [Collections.Generic.HashSet[string]]::new()
+    $list = for ($i = $lines.Length - 1; $i -ge 0; $i--) {
+        $l = $lines[$i]
+        # 末尾が ` の行は複数行コマンドの途中なので出さない
+        if ($l -and -not $l.EndsWith('`') -and $seen.Add($l)) { $l }
+    }
+    $sel = $list | fzf --height=40% --reverse --no-sort --query="$line" --prompt="history > "
+    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    if ($sel) {
+        [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+        [Microsoft.PowerShell.PSConsoleReadLine]::Insert($sel)
+    }
+}
+
+# ====================================================
+# 11. rgv: rg で検索 → fzf で選ぶ → その行を Neovim で開く（例: rgv TODO / rgv "fn main" src）
+# ====================================================
+function rgv {
+    if (-not $args) { Write-Host 'usage: rgv <pattern> [path...]'; return }
+    $sel = rg --line-number --no-heading --color=always --smart-case @args |
+        fzf --ansi --delimiter ':' --prompt 'rg > ' `
+            --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' `
+            --preview-window 'right,60%,+{2}-/2'
+    if ($sel -match '^(?<file>(?:[A-Za-z]:)?[^:]+):(?<line>\d+):') {
+        nvim "+$($Matches.line)" $Matches.file
+    }
+}

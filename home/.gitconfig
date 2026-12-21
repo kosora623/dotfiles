@@ -1,6 +1,12 @@
 [core]
 	editor = code --wait
 	pager = delta
+[push]
+	# 新しいブランチの初回も git push だけで済む（-u origin <branch> が要らない）
+	autoSetupRemote = true
+[fetch]
+	# GitHub で消えたブランチの記録を fetch のたびに掃除する
+	prune = true
 [interactive]
 	diffFilter = delta --color-only
 [delta]
