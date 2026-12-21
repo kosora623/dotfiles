@@ -98,6 +98,11 @@ function Get-TweakItem {
       Reg "$acc\ToggleKeys"        Flags String '58'  '62'    # NumLock 長押しで切り替えキーを出さない
       Reg "$acc\Keyboard Response" Flags String '122' '126'   # 右 Shift 長押しでフィルターキーを出さない
       Reg "$desk" MenuShowDelay String '100' '400'            # サブメニューが開くまでの待ち時間
+      # 入力言語・キーボードの切り替えショートカット（Alt+Shift / Ctrl+Shift）を外す。
+      # GlazeWM が Alt+Shift+〇〇 を使うので、操作のたびに IME が切り替わってしまうため（3 = 割り当てなし）
+      Reg 'HKCU:\Keyboard Layout\Toggle' 'Language Hotkey' String '3' '1'
+      Reg 'HKCU:\Keyboard Layout\Toggle' 'Layout Hotkey'   String '3' '2'
+      Reg 'HKCU:\Keyboard Layout\Toggle' 'Hotkey'          String '3' '1'
     )
 
     'タスク' = @(
