@@ -19,3 +19,8 @@
 # 名前とメールはリポジトリに入れず ~/.gitconfig.local に置く（install.ps1 が入力で作る / link.ps1 が今の設定から移す）
 [include]
 	path = ~/.gitconfig.local
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
