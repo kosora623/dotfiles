@@ -227,8 +227,8 @@ keybindings:
   - commands: ['toggle-tiling-direction']
     bindings: ['alt+v']
 
-  # App launcher (launcher/launcher.ps1): fzf in a floating Windows Terminal window.
-  - commands: ['shell-exec wt -w new --size 70,18 --title kosora-launcher --suppressApplicationTitle pwsh -NoProfile -File %USERPROFILE%\dotfiles\launcher\launcher.ps1']
+  # App launcher (launcher/launcher.cmd): fzf in a floating Windows Terminal window.
+  - commands: ['shell-exec wt -w new --size 70,18 --title kosora-launcher --suppressApplicationTitle cmd /c %USERPROFILE%\dotfiles\launcher\launcher.cmd']
     bindings: ['alt+space']
 
   # Change the focused window to be floating.
