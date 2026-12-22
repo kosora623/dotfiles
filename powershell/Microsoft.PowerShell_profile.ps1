@@ -36,6 +36,8 @@ function b   { bat --style=full $args }
 function y {
     $tmp = [System.IO.Path]::GetTempFileName()
     yazi $args --cwd-file="$tmp"
+    # yazi を閉じても画面が残ることがあるので、元の画面に戻す信号を送り直す
+    [Console]::Write("`e[?1049l")
     $cwd = Get-Content -Path $tmp -ErrorAction SilentlyContinue
     if (-not [String]::IsNullOrEmpty($cwd) -and $cwd -ne $PWD.Path) {
         Set-Location -- $cwd
