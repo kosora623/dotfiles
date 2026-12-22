@@ -20,6 +20,7 @@ kosora の Windows 開発環境。PowerShell 7 + Windows Terminal + Neovim + Gla
 | `home/` | .gitconfig / .latexmkrc / .bashrc など | `~\` |
 | `packages/` | winget / scoop / VS Code 拡張の一覧 | — |
 | `windows/tweaks/` | Windows のチューニング（サービス・レジストリ・タスク・スタートアップ・アプリ・見た目）。`apply.ps1` / `revert.ps1`（install.ps1 からは呼ばない） | — |
+| `windows/tools/` | `Update-Tools.ps1`（`up` で普段使うツールだけ更新、残りは一覧）/ `Get-RecentIssues.ps1`（最近のエラーをまとめる） | — |
 
 ## 新しい PC で
 

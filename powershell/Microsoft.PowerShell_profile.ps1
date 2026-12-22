@@ -209,3 +209,14 @@ function rgv {
         nvim "+$($Matches.line)" $Matches.file
     }
 }
+
+# ====================================================
+# 12. up: 普段使うツールをまとめて更新する（up -Check なら一覧だけ）
+#     プロファイルはリポジトリへのリンクなので、リンク先からスクリプトの場所を求める
+# ====================================================
+function up {
+    param([switch]$Check)
+    $target = (Get-Item -LiteralPath $PROFILE).Target
+    if (-not $target) { Write-Warning "プロファイルがリンクになっていない。link.ps1 を実行すること"; return }
+    & (Join-Path (Split-Path (Split-Path $target)) 'windows\tools\Update-Tools.ps1') -Check:$Check
+}
