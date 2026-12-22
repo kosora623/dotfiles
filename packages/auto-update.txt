@@ -1,0 +1,21 @@
+# windows/tools/Update-Tools.ps1 (the `up` command) upgrades only these winget IDs.
+# Everything else is only listed, so nothing big or running gets replaced by surprise.
+# Left out on purpose:
+#   PowerShell / Windows Terminal  - they are running the update itself
+#   GlazeWM / AutoHotkey / CorvusSKK - always running; read the release notes first
+#   Docker / Tailscale             - the update stops containers / the connection
+#   Unity, Visual Studio, MySQL, creative apps - large, and projects depend on the version
+
+Git.Git
+Neovim.Neovim
+Starship.Starship
+jdx.mise
+sharkdp.bat
+eza-community.eza
+junegunn.fzf
+BurntSushi.ripgrep.MSVC
+sxyazi.yazi
+JesseDuffield.lazygit
+dandavison.delta
+Clement.bottom
+Fastfetch-cli.Fastfetch
